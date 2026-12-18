@@ -29,8 +29,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. Il y a chevauchement si et seulement si le début de la période 1 est strictement avant la fin de la période 2 et le début de la période 2 est strictement avant la fin de la période 1.
+2. La disponibilité doit accepter une arrivée le jour du départ parce que çà n'entraine aucun chevauchement. Par exemple, si un depart est prévu pour le 10 janvier celà signifie que le bungalow sera libre pour la nuit du 10 janvier et une arrivée le 10 janvier ne commence à occuper le bungalow qu'après le depart c'est à dire pour la nuit du 10 janvier.
 
 ## Bogue le plus instructif
 

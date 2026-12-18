@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 final class ValidateurDemande
 {
     /** @return list<string> */
@@ -25,6 +27,42 @@ final class ValidateurDemande
         }
         if ($dateDepart <= $dateArrivee) {
             $erreurs[] = "Le départ doit être strictement après l'arrivée.";
+        }
+
+        return $erreurs;
+    }
+
+    /** @return list<string> */
+    public static function verifierR3R4(
+        PDO $db,
+        int $idBungalow,
+        string $arrivee,
+        string $depart,
+        int $adultes,
+        int $enfants
+    ): array {
+        $erreurs = [];
+        if (Dates::ecartJours($arrivee, $depart) > 30) {
+            $erreurs[] = 'Le séjour ne peut pas dépasser 30 nuits.';
+        }
+        if ($adultes < 1) {
+            $erreurs[] = 'Le séjour doit comprendre au moins un adulte.';
+        }
+        if ($enfants < 0) {
+            $erreurs[] = 'Le nombre d’enfants ne peut pas être négatif.';
+        }
+
+        $requete = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+        $requete->bindValue(':id', $idBungalow, PDO::PARAM_INT);
+        $requete->execute();
+        $capacite = $requete->fetchColumn();
+        if ($capacite === false) {
+            $erreurs[] = 'Le bungalow demandé n’existe pas.';
+        } else {
+            $placesOccupees = $adultes + intdiv(max(0, $enfants), 2) + ($enfants > 0 && $enfants % 2 !== 0 ? 1 : 0);
+            if ($placesOccupees > (int) $capacite) {
+                $erreurs[] = 'La capacité du bungalow est dépassée.';
+            }
         }
 
         return $erreurs;

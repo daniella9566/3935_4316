@@ -68,6 +68,19 @@ Flight::route('POST /devis', function () {
     }
 
     $db = Base::ouvrir();
+    $erreurs = ValidateurDemande::verifierR3R4(
+        $db,
+        $saisie['id_bungalow'],
+        $saisie['arrivee'],
+        $saisie['depart'],
+        $saisie['adultes'],
+        $saisie['enfants']
+    );
+    if ($erreurs !== []) {
+        page(['saisie' => $saisie, 'resultat' => ['erreurs' => $erreurs]]);
+        return;
+    }
+
     if (!Disponibilite::estDisponible($db, $saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
         page([
             'saisie' => $saisie,

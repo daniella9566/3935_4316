@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** À renseigner
-**Numéro étudiant :** ETU004316
-**Binôme avec :** Nom à renseigner (ETU003935)
+**Nom et prénom :** NOM Prénom
+**Numéro étudiant :** ETU0000
+**Binôme avec :** NOM Prénom (ETU0000)
 
 ## Mode d'emploi
 
@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | 18/12 15h33 | 1 | validation de date et disponibilite (R1 - R2) | `f2460fa` | Vanille 2/7 Ylang 5/6 : réussi | |
 | 1 | 18/12 15h45 | 1 | validation de capacite et duree de sejour(R3 - R4) | `f7154a3` | Vanille 7/7 Ylang 6/6 : réussi | |
-| 2 | 18/12 16h23 | 2 | Saisons, majoration week-end, prix par nuit et séjour minimal (R5-R7) | `53a5b4b` | Février 4-7 : 612 000 Ar ; vendredi 16 juillet : 324 000 Ar ; séjours minimaux du 24 décembre et 14 juillet testés | Calcul entier ; détail disponible nuit par nuit. |
+| 2 | | | | | | |
 | 3 | | | | | | |
 
 ## Relectures croisées

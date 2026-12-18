@@ -7,19 +7,33 @@
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
-| 2 | | |
+| 1 | R1, R3 et R4 : dates, capacité et durée | R2 : disponibilité et chevauchements |
+| 2 | R5 à R7 : saisons, week-end et séjour minimal | R8 à R12 : remises, taxe et acompte |
 | 3 | | |
 
 ## Architecture choisie
 
-Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+Classes créées dans `src/` et rôle de chacune :
+
+- `Dates` : validation, écart, ajout et génération des nuits.
+- `ValidateurDemande` : contrôles des dates, de capacité et de durée maximale (R1, R3, R4).
+- `Disponibilite` : recherche SQL des réservations et fermetures qui chevauchent la demande (R2).
+- `Tarification` : coefficients saisonniers et week-end par nuit, sous-total entier et durée minimale (R5 à R7).
+
+Interface commune pour la suite du niveau 2 : `Tarification::calculer($prixBase, $arrivee, $depart)` renvoie les entrées `nuits` (avec coefficients et prix de chaque nuit), `detail` (paires date/prix pour l'affichage), `nombre_nuits`, `sous_total` et `haute_saison`. Cette signature permet à la Personne B d'appliquer R8 à R12 au même sous-total et de savoir si le séjour contient une nuit de haute saison.
+
+Tests R5 à R7 : `php tests/tarification_test.php`.
 
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | R5 | Séjour à cheval sur le 15 juillet | Le coefficient est déterminé séparément pour chaque nuit : 120 % le 14, 150 % à partir du 15. | Test unitaire de tarification sur juillet. |
+| 2 | R5 | Nuit du 5 janvier puis nuit du 6 janvier | Le 5 janvier est haute saison, le 6 janvier basse saison. | Test des bornes de janvier. |
+| 3 | R6 | Nuit du vendredi/samedi en haute saison | Les coefficients se multiplient ; le prix est arrondi par calcul entier. | Test d'une nuit de vendredi en juillet. |
+| 4 | R7 | Séjour de 2 nuits contenant le 15 juillet | Refus : minimum de 3 nuits, car une nuit est en haute saison. | Test du séjour du 14 au 16 juillet. |
+| 5 | R7 | Séjour couvrant le 24 décembre mais trop court | Refus : minimum de 5 nuits, priorité à la période de Noël. | Test du 24 au 27 décembre. |
+| 6 | R7 | Séjour du 20 au 23 décembre | Accepté : 3 nuits de haute saison, sans nuit entre le 24 décembre et le 1er janvier. | Test unitaire R7. |
 
 ## Table de décision de l'annulation
 

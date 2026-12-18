@@ -4,6 +4,7 @@
 **Numéro étudiant :** ETU003935
 **Binôme avec :** ANDRIAMAMPIANA Mamy Tianiaina (ETU004316)
 
+
 ## Journal
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |

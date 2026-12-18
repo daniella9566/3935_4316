@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\CalculDevis;
 use Bungalows\Disponibilite;
 use Bungalows\Tarification;
 use Bungalows\ValidateurDemande;
@@ -102,6 +103,16 @@ Flight::route('POST /devis', function () {
         $saisie['arrivee'],
         $saisie['depart']
     );
+    $montants = CalculDevis::calculer(
+        $db,
+        $devis['sous_total'],
+        $devis['nombre_nuits'],
+        $devis['haute_saison'],
+        $saisie['email'],
+        $saisie['adultes'],
+        $saisie['arrivee'],
+        $jour
+    );
 
     page([
         'saisie' => $saisie,
@@ -110,6 +121,16 @@ Flight::route('POST /devis', function () {
             'lignes' => [
                 ['Nombre de nuits', $devis['nombre_nuits']],
                 ['Sous-total', $devis['sous_total']],
+                [
+                    'Remise (' . $montants['type_remise'] . ')',
+                    $montants['pourcentage_remise'] > 0
+                        ? $montants['pourcentage_remise'] . ' % — ' . number_format($montants['montant_remise'], 0, ',', ' ') . ' Ar'
+                        : 'Aucune',
+                ],
+                ['Net', $montants['net']],
+                ['Taxe de séjour (sur place)', $montants['taxe']],
+                ['Total', $montants['total']],
+                ['Acompte à verser', $montants['acompte']],
             ],
             'detail' => $devis['detail'],
             'reservable' => false,

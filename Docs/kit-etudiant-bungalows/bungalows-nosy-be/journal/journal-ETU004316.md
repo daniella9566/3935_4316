@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** Andriampianina Mamy Tianiaina
+**Numéro étudiant :** ETU4316
+**Binôme avec :** Razafindraibe Daniella (ETU3935)
 
 ## Mode d'emploi
 

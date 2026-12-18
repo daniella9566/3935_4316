@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Disponibilite;
+use Bungalows\Tarification;
 use Bungalows\ValidateurDemande;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -81,15 +82,39 @@ Flight::route('POST /devis', function () {
         return;
     }
 
+    $erreurs = Tarification::verifierSejourMinimal($saisie['arrivee'], $saisie['depart']);
     if (!Disponibilite::estDisponible($db, $saisie['id_bungalow'], $saisie['arrivee'], $saisie['depart'])) {
+        $erreurs[] = 'Le bungalow est indisponible pour ces dates.';
+    }
+    if ($erreurs !== []) {
         page([
             'saisie' => $saisie,
-            'resultat' => ['erreurs' => ['Le bungalow est indisponible pour ces dates.']],
+            'resultat' => ['erreurs' => $erreurs],
         ]);
         return;
     }
 
-    page(['saisie' => $saisie, 'message' => ['type' => 'ok', 'texte' => 'Demande acceptable']]);
+    $requete = $db->prepare('SELECT prix_base FROM bungalow WHERE id = :id');
+    $requete->bindValue(':id', $saisie['id_bungalow'], PDO::PARAM_INT);
+    $requete->execute();
+    $devis = Tarification::calculer(
+        (int) $requete->fetchColumn(),
+        $saisie['arrivee'],
+        $saisie['depart']
+    );
+
+    page([
+        'saisie' => $saisie,
+        'message' => ['type' => 'ok', 'texte' => 'Demande acceptable'],
+        'resultat' => [
+            'lignes' => [
+                ['Nombre de nuits', $devis['nombre_nuits']],
+                ['Sous-total', $devis['sous_total']],
+            ],
+            'detail' => $devis['detail'],
+            'reservable' => false,
+        ],
+    ]);
 });
 
 //   POST /reserver       enregistre la réservation

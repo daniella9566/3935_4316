@@ -17,7 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | 18/12 15h33 | 1 | Contrôle de capacité (R1 - R2) | `a1b2c3d` | Vanille 2/7 Ylang 5/6 : réussi | |
+| 0 | 18/12 15h33 | 1 | Contrôle de capacité (R1 - R2) | `f2460fa` | Vanille 2/7 Ylang 5/6 : réussi | |
 | 1 | | | | | | |
 | 2 | | | | | | |
 | 3 | | | | | | |

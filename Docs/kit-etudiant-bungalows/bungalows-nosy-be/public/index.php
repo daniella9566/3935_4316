@@ -5,8 +5,10 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Annulation;
 use Bungalows\CalculDevis;
 use Bungalows\Disponibilite;
+use Bungalows\Reservation;
 use Bungalows\Tarification;
 use Bungalows\ValidateurDemande;
 
@@ -133,12 +135,53 @@ Flight::route('POST /devis', function () {
                 ['Acompte à verser', $montants['acompte']],
             ],
             'detail' => $devis['detail'],
-            'reservable' => false,
+            'reservable' => true,
         ],
     ]);
 });
 
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+Flight::route('POST /reserver', function () {
+    $saisie = demande();
+    $jour = jourDuFormulaire();
+    $reservation = Reservation::reserver(Base::ouvrir(), $saisie, $jour);
+    if (isset($reservation['erreurs'])) {
+        page([
+            'saisie' => $saisie,
+            'resultat' => ['erreurs' => $reservation['erreurs']],
+        ]);
+        return;
+    }
+
+    page([
+        'saisie' => $saisie,
+        'message' => ['type' => 'ok', 'texte' => 'Réservation confirmée (n° ' . $reservation['id'] . ').'],
+        'resultat' => [
+            'lignes' => [
+                ['Net enregistré', $reservation['net']],
+                ['Taxe de séjour à payer sur place', $reservation['taxe']],
+                ['Acompte versé', $reservation['acompte']],
+            ],
+        ],
+    ]);
+});
+
+Flight::route('POST /annuler/@id', function (string $id) {
+    $annulation = Annulation::annuler(Base::ouvrir(), (int) $id, jourDuFormulaire());
+    if (isset($annulation['erreurs'])) {
+        page(['resultat' => ['erreurs' => $annulation['erreurs']]]);
+        return;
+    }
+
+    page([
+        'message' => ['type' => 'ok', 'texte' => 'Annulation enregistrée.'],
+        'resultat' => [
+            'lignes' => [
+                ['Pénalité (' . $annulation['pourcentage_penalite'] . ' %)', $annulation['penalite']],
+                ['Remboursement', $annulation['remboursement']],
+                ['Reste dû', $annulation['reste_du']],
+            ],
+        ],
+    ]);
+});
 
 Flight::start();
